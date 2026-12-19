@@ -44,3 +44,13 @@ def test_cross_validate_single(tmp_path):
     found = discover(str(tmp_path), ["DS"])
     m, nfolds = cross_validate(found["DS"], "baseline", k=3, n_folds=4)
     assert nfolds == 4 and np.isfinite(m["ACER"])
+
+
+def test_steps_runs(tmp_path):
+    _make_dataset(tmp_path)
+    from wpldb.pad import discover, evaluate_steps, STEPS
+    found = discover(str(tmp_path), ["DS"])
+    rows = evaluate_steps(found, k=3, n_folds=5)
+    seen = {r["experiment"] for r in rows}
+    assert set(STEPS) <= seen
+    assert all(0.0 <= r["ACER_pct"] <= 100.0 for r in rows)
