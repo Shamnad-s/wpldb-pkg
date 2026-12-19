@@ -1,24 +1,4 @@
-"""Local Discriminant Basis (Saito & Coifman, 1995) on top of the wavelet packet transform.
 
-Reference
----------
-N. Saito and R. R. Coifman, "Local discriminant bases and their applications",
-Journal of Mathematical Imaging and Vision 5 (1995) 337-358.
-
-Idea
-----
-The wavelet packet tree is an over-complete dictionary holding many orthonormal bases. LDB
-picks the single orthonormal basis whose sub-bands separate the labelled classes best:
-
-  1. accumulate a per-class "time-frequency energy map": the mean normalised energy each node
-     carries for each class;
-  2. score every node by a discriminant measure between the class maps (relative entropy by
-     default), summed over all class pairs for the multi-class case;
-  3. prune the tree bottom-up into the basis that maximises the total discriminant power;
-  4. rank the chosen nodes and keep the top-k sub-band log-energies as the feature vector.
-
-Works for 1-D signals and 2-D images (see wpldb.transform). Pure NumPy.
-"""
 from itertools import combinations
 from typing import Dict, List, Sequence
 
