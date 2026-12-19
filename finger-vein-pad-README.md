@@ -118,4 +118,3 @@ How to read a step run:
   PSNR/SSIM): lower fingerprint-strength / autocorrelation-sidelobe after cleaning = traces removed;
   higher PSNR / SSIM = less quality lost.
 
-The WP-LDB feature extractor itself is a standalone library (`wpldb/`); see its own README.
