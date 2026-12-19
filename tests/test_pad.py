@@ -1,6 +1,6 @@
 import numpy as np
 from PIL import Image
-from wpldb.pad import discover, evaluate, cross_validate, pad_scores, subject_folds
+from wpldb.pad import discover, evaluate_steps, pad_scores, subject_folds, STEPS
 
 
 def _make_dataset(root):
@@ -30,25 +30,8 @@ def test_subject_folds_disjoint():
     assert len(folds) == 5 and len(allsub) == len(set(allsub)) == 10
 
 
-def test_evaluate_runs(tmp_path):
-    _make_dataset(tmp_path)
-    found = discover(str(tmp_path), ["DS"])
-    rows = evaluate(found, protocols=("baseline", "synthetic"), k=3, n_folds=4)
-    assert len(rows) == 2
-    for r in rows:
-        assert 0.0 <= r["ACER"] <= 1.0 and set(r) >= {"APCER", "BPCER", "ACER", "accuracy"}
-
-
-def test_cross_validate_single(tmp_path):
-    _make_dataset(tmp_path)
-    found = discover(str(tmp_path), ["DS"])
-    m, nfolds = cross_validate(found["DS"], "baseline", k=3, n_folds=4)
-    assert nfolds == 4 and np.isfinite(m["ACER"])
-
-
 def test_steps_runs(tmp_path):
     _make_dataset(tmp_path)
-    from wpldb.pad import discover, evaluate_steps, STEPS
     found = discover(str(tmp_path), ["DS"])
     rows = evaluate_steps(found, k=3, n_folds=5)
     seen = {r["experiment"] for r in rows}

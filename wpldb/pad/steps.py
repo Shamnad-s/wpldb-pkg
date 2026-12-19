@@ -19,7 +19,7 @@ import numpy as np
 
 from .data import load_gray, subject_folds
 from .metrics import mean_std, pad_scores
-from .evaluate import _WPLDB, _knn, _samples
+from ._core import _WPLDB, _knn, _samples
 
 STEPS = ('baseline', 'step1', 'step2', 'step3', 'step4', 'step5')
 

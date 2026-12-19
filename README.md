@@ -1,19 +1,26 @@
 # wpldb
 
-**Wavelet Packet Local Discriminant Basis (WP-LDB)** feature extraction, plus a small
-**presentation-attack-detection (PAD) evaluation toolkit** built on it — data loaders,
-subject-disjoint k-fold cross-validation, and ISO/IEC 30107-3 metrics.
+**Wavelet Packet Local Discriminant Basis (WP-LDB)** feature extraction, plus a
+**presentation-attack-detection (PAD) toolkit** built on it — data loaders, subject-disjoint
+5-fold cross-validation, ISO/IEC 30107-3 metrics, and the **Step 0–5 curriculum**.
 
 WP-LDB (Saito & Coifman, 1995) decomposes each signal/image with a wavelet-packet transform, then
 selects the sub-bands whose energy best separates the classes (supervised), returning a short
 fixed-length feature vector.
 
 ## Install
+
+From GitHub (works now):
 ```bash
-pip install wpldb
+pip install "git+https://github.com/Shamnad-s/wpldb-pkg"
 ```
-Core needs NumPy, Pillow and scikit-learn. (If the name is taken on PyPI, install from source:
-`pip install git+https://github.com/Shamnad-s/wpldb-pkg`.)
+Or from a local copy of the repo:
+```bash
+pip install /path/to/wpldb-pkg
+```
+Core needs NumPy, Pillow and scikit-learn (installed automatically).
+
+> Once published to PyPI it also installs with `pip install wpldb`.
 
 ## 1 · As a feature extractor (library)
 ```python
@@ -33,7 +40,7 @@ from wpldb import WPLDBTransformer
 clf = make_pipeline(WPLDBTransformer(top_k=16), LogisticRegression()).fit(train, labels)
 ```
 
-## 2 · As a PAD evaluation toolkit (CLI)
+## 2 · The Step 0–5 PAD curriculum (CLI)
 
 Lay the data out as `data/<DATASET>/{real, real_attack, synthetic}/` (any image format):
 
@@ -44,36 +51,42 @@ data/
 └── SCUT/   real/  real_attack/  synthetic/
 ```
 
-Run subject-disjoint 5-fold cross-validation with WP-LDB features and k-NN:
+Run the curriculum — subject-disjoint **5-fold** CV with WP-LDB features and k-NN. It progressively
+shrinks the real training set, then injects synthetic, always testing on real attacks:
 
 ```bash
-wpldb evaluate --data-root data --datasets PLUS IDIAP SCUT --output results.csv
-# or:  python -m wpldb evaluate ...
+wpldb steps --data-root data --datasets PLUS IDIAP SCUT --output steps.csv
+# or:  python -m wpldb steps ...
 ```
 
-Two protocols, both **tested on bona fide vs. real attack**:
-- `baseline` — trained on bona fide vs. real attack.
-- `synthetic` — trained on bona fide vs. synthetic attack (can synthetic stand in for real?).
+| Experiment | Training set | Test set |
+|---|---|---|
+| baseline (Step 0) | 4/5 Real + Fake | 1/5 Real + Fake |
+| step1 | 2/5 Real + Fake | 1/5 Real + Fake |
+| step2 | 1/5 Real + Fake | 1/5 Real + Fake |
+| step3 | 1/5 Real + Fake + 1/5 Real + SynGAN | 1/5 Real + Fake |
+| step4 | 1/5 Real + Fake + 3/5 Real + SynGAN | 1/5 Real + Fake |
+| step5 | 4/5 Real + SynGAN (synthetic only) | 1/5 Real + Fake |
 
-Metrics are **APCER / BPCER / ACER** (ISO/IEC 30107-3). Set `--subject-regex` to match your file
-names so folds stay subject-disjoint (default `^(\d+)`).
+"Real" = bona fide, "Fake" = real attack, "SynGAN" = synthetic. Metrics are **APCER / BPCER / ACER**
+(ISO/IEC 30107-3), in percent. The curriculum needs exactly `--folds 5`. Set `--subject-regex` to
+match your file names so folds stay subject-disjoint (default `^(\d+)`).
 
-## 3 · As a PAD toolkit (Python API)
+## 3 · Python API
 ```python
-from wpldb.pad import discover, evaluate, cross_validate, pad_scores
+from wpldb.pad import discover, evaluate_steps
 
 found = discover("data", ["PLUS", "IDIAP", "SCUT"])
-rows  = evaluate(found, protocols=("baseline", "synthetic"), k=5, n_folds=5)
+rows  = evaluate_steps(found, k=5, n_folds=5)      # baseline, step1 … step5 per dataset
 ```
 
-## API
 | Object | Purpose |
 |---|---|
 | `wpldb.WPLDB` | WP-LDB fit/transform estimator; `.nodes_`, `.save()/.load()` |
 | `wpldb.WPLDBTransformer` | scikit-learn transformer wrapper |
 | `wpldb.energy_map`, `decompose`, `available_wavelets` | low-level transform helpers |
 | `wpldb.pad.discover` / `load_gray` / `subject_folds` | data loading + subject-disjoint folds |
-| `wpldb.pad.cross_validate` / `evaluate` | k-fold PAD evaluation |
+| `wpldb.pad.evaluate_steps` | the Step 0–5 curriculum (5-fold CV) |
 | `wpldb.pad.pad_scores` | APCER / BPCER / ACER for one fold |
 
 Wavelets: `haar`/`db1`, `db2`, `db3`, `db4`, `sym4`. Measures: `kl`, `l2`, `hellinger`.
