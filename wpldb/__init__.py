@@ -20,7 +20,7 @@ from .ldb import MEASURES, WPLDB, pairwise_discriminant
 from .transform import (WAVELETS, available_wavelets, decompose, energy_map, filters,
                         max_level_for)
 
-__version__ = '0.1.0'
+__version__ = '0.2.0'
 
 __all__ = [
     'WPLDB', 'WPLDBTransformer', 'pairwise_discriminant', 'MEASURES',
