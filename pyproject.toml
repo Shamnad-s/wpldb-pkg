@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wpldb"
+version = "0.1.0"
+description = "Wavelet Packet Local Discriminant Basis (WP-LDB) feature extraction, in pure NumPy"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "Shamnad Shaji", email = "shamnadshaji516@gmail.com" }]
+keywords = ["wavelet packet", "local discriminant basis", "feature extraction",
+            "signal processing", "texture", "biometrics"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Image Processing",
+    "Typing :: Typed",
+]
+dependencies = ["numpy>=1.20"]
+
+[project.optional-dependencies]
+sklearn = ["scikit-learn>=1.0"]
+dev = ["pytest>=7", "scikit-learn>=1.0", "build", "twine"]
+
+[project.urls]
+Repository = "https://github.com/YOUR_USERNAME/wpldb"
+Issues = "https://github.com/YOUR_USERNAME/wpldb/issues"
+
+[tool.setuptools.packages.find]
+include = ["wpldb*"]
+
+[tool.setuptools.package-data]
+wpldb = ["py.typed"]
