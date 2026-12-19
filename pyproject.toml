@@ -27,8 +27,8 @@ sklearn = ["scikit-learn>=1.0"]
 dev = ["pytest>=7", "scikit-learn>=1.0", "build", "twine"]
 
 [project.urls]
-Repository = "https://github.com/YOUR_USERNAME/wpldb"
-Issues = "https://github.com/YOUR_USERNAME/wpldb/issues"
+Repository = "https://github.com/Shamnad-s/wpldb-pkg"
+Issues = "https://github.com/Shamnad-s/wpldb-pkg/issues"
 
 [tool.setuptools.packages.find]
 include = ["wpldb*"]
