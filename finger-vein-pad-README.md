@@ -43,7 +43,7 @@ Every run follows the same stages, per dataset:
 The test set is **always bona fide vs. real attack** (type 1 vs type 2); only what the model is
 *trained* on changes between steps.
 
-## 3. The step curriculum (Task 1)
+## 3. The step curriculum 
 
 Using the 5 folds, each experiment trains on a different slice of the data and reports
 APCER / BPCER / ACER (%). "Real" = bona fide, "Fake" = real attack, "SynGAN" = synthetic.
