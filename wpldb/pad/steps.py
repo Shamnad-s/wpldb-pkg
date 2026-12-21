@@ -20,6 +20,7 @@ import numpy as np
 from .data import load_gray, subject_folds
 from .metrics import mean_std, pad_scores
 from ._core import _WPLDB, _knn, _samples
+from ..coral import CORAL
 
 STEPS = ('baseline', 'step1', 'step2', 'step3', 'step4', 'step5')
 
@@ -32,7 +33,7 @@ def _by_fold(items, folds):
     return groups
 
 
-def run_steps(cats, k, n_folds, regex, seed, ldb_kw, cache, tag=''):
+def run_steps(cats, k, n_folds, regex, seed, ldb_kw, cache, tag='', coral=False):
     s = _samples(cats, regex)
     real, ra, syn = s['real'], s['real_attack'], s['synthetic']
     if not real or not ra:
@@ -68,16 +69,16 @@ def run_steps(cats, k, n_folds, regex, seed, ldb_kw, cache, tag=''):
         def real_fake(idxs):
             tr = []
             for j in idxs:
-                tr += bf[j] + fk[j]
+                tr += [(p, 0, 'real') for p, _ in bf[j]] + [(p, 1, 'ra') for p, _ in fk[j]]
             return tr
 
         def real_syn(idxs):
             tr = []
             for j in idxs:
-                tr += bf[j]
+                tr += [(p, 0, 'real') for p, _ in bf[j]]
                 nb, pool = len(bf[j]), syn_fold[j]
                 take = pool if len(pool) <= nb else [pool[i] for i in rng.choice(len(pool), nb, replace=False)]
-                tr += [(p, 1) for p in take]
+                tr += [(p, 1, 'syn') for p in take]
             return tr
 
         compose = {
@@ -89,32 +90,43 @@ def run_steps(cats, k, n_folds, regex, seed, ldb_kw, cache, tag=''):
             'step5':    real_syn([0, 1, 2, 3]),
         }
         for st, train in compose.items():
-            if not train or len({l for _, l in train}) < 2:
+            if not train or len({l for _, l, _ in train}) < 2:
                 continue
             ex = _WPLDB(**ldb_kw)
-            tr_imgs, ytr = [img(p) for p, _ in train], [l for _, l in train]
+            tr_imgs = [img(p) for p, _, _ in train]
+            ytr = [l for _, l, _ in train]
+            srcs = [s for _, _, s in train]
             te_imgs, yte = [img(p) for p, _ in test], [l for _, l in test]
             Xtr = ex.fit(tr_imgs, ytr).transform(tr_imgs)
             Xte = ex.transform(te_imgs)
+            if coral:
+                syn_mask = np.array([s == 'syn' for s in srcs])
+                # align synthetic-attack features to the real-attack covariance (target domain,
+                # taken unsupervised from the real_attack images in the training folds)
+                ra_imgs = [img(p) for j in range(len(train_folds)) for p, _ in fk[j]]
+                if syn_mask.any() and len(ra_imgs) >= 2:
+                    Xt = ex.transform(ra_imgs)
+                    Xtr = Xtr.copy()
+                    Xtr[syn_mask] = CORAL().fit(Xtr[syn_mask], Xt).transform(Xtr[syn_mask])
             sc = StandardScaler().fit(Xtr)
             clf = _knn(min(k, len(ytr))).fit(sc.transform(Xtr), ytr)
             rows[st].append(pad_scores(np.array(yte), np.array(clf.predict(sc.transform(Xte)))))
     return rows
 
 
-def evaluate_steps(found, k=5, n_folds=5, regex=r'^(\d+)', seed=0, ldb_kw=None, per_fold=False) -> List[dict]:
+def evaluate_steps(found, k=5, n_folds=5, regex=r'^(\d+)', seed=0, ldb_kw=None, per_fold=False, coral=False) -> List[dict]:
     ldb_kw = ldb_kw or {}
     results = []
     for ds, cats in found.items():
         cache = {}
         print(f'  [{ds}] running {n_folds}-fold x 6-step curriculum ...', flush=True)
-        rows = run_steps(cats, k, n_folds, regex, seed, ldb_kw, cache, tag=ds)
+        rows = run_steps(cats, k, n_folds, regex, seed, ldb_kw, cache, tag=ds, coral=coral)
         for st in STEPS:
             fr = rows[st]
             if not fr:
                 continue
             m = mean_std(fr)
-            base = {'dataset': ds, 'extractor': 'wpldb', 'experiment': st}
+            base = {'dataset': ds, 'extractor': 'wpldb+coral' if coral else 'wpldb', 'experiment': st}
             if per_fold:
                 for fi, one in enumerate(fr):
                     r = dict(base, fold=fi)

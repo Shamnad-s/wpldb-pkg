@@ -1,6 +1,7 @@
 # wpldb
 
-**Wavelet Packet Local Discriminant Basis (WP-LDB)** feature extraction, plus a
+**Wavelet Packet Local Discriminant Basis (WP-LDB)** feature extraction, **CORAL** domain
+alignment, plus a
 **presentation-attack-detection (PAD) toolkit** built on it — data loaders, subject-disjoint
 5-fold cross-validation, ISO/IEC 30107-3 metrics, and the **Step 0–5 curriculum**.
 
@@ -72,21 +73,51 @@ wpldb steps --data-root data --datasets PLUS IDIAP SCUT --output steps.csv
 (ISO/IEC 30107-3), in percent. The curriculum needs exactly `--folds 5`. Set `--subject-regex` to
 match your file names so folds stay subject-disjoint (default `^(\d+)`).
 
-## 3 · Python API
+## 3 · CORAL domain alignment
+
+Synthetic images have a distribution shift from real ones. **CORAL** (CORrelation ALignment)
+is a second-order domain-adaptation preprocessing that aligns the covariance of synthetic features
+to real features, reducing that shift:
+
+```
+X_aligned = X_syn · C_syn^(−1/2) · C_real^(1/2)
+```
+
+Add `--coral` to the step curriculum — in steps 3–5 it aligns the synthetic-attack WP-LDB features
+to the **real-attack** covariance (taken unsupervised from the training folds) before training:
+
+```bash
+wpldb steps --data-root data --datasets PLUS IDIAP SCUT --coral --output steps_coral.csv
+```
+
+Or use CORAL on its own features, independent of the PAD pipeline:
+
+```python
+from wpldb import CORAL, coral_align
+
+aligned = coral_align(source_features, target_features)        # one-shot
+#  or reuse a fitted alignment:
+cor = CORAL().fit(source_features, target_features)
+aligned = cor.transform(source_features)
+```
+
+## 4 · Python API
 ```python
 from wpldb.pad import discover, evaluate_steps
 
 found = discover("data", ["PLUS", "IDIAP", "SCUT"])
-rows  = evaluate_steps(found, k=5, n_folds=5)      # baseline, step1 … step5 per dataset
+rows  = evaluate_steps(found, k=5, n_folds=5)             # baseline, step1 … step5 per dataset
+rows  = evaluate_steps(found, k=5, n_folds=5, coral=True) # same, with CORAL on steps 3–5
 ```
 
 | Object | Purpose |
 |---|---|
 | `wpldb.WPLDB` | WP-LDB fit/transform estimator; `.nodes_`, `.save()/.load()` |
 | `wpldb.WPLDBTransformer` | scikit-learn transformer wrapper |
+| `wpldb.CORAL` / `coral_align` | CORAL covariance domain alignment |
 | `wpldb.energy_map`, `decompose`, `available_wavelets` | low-level transform helpers |
 | `wpldb.pad.discover` / `load_gray` / `subject_folds` | data loading + subject-disjoint folds |
-| `wpldb.pad.evaluate_steps` | the Step 0–5 curriculum (5-fold CV) |
+| `wpldb.pad.evaluate_steps` | the Step 0–5 curriculum (5-fold CV), with optional `coral=True` |
 | `wpldb.pad.pad_scores` | APCER / BPCER / ACER for one fold |
 
 Wavelets: `haar`/`db1`, `db2`, `db3`, `db4`, `sym4`. Measures: `kl`, `l2`, `hellinger`.

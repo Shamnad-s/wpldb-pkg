@@ -49,10 +49,10 @@ def _selftest():
 def _steps(a):
     from .pad import discover, evaluate_steps, to_csv
     found = discover(a.data_root, a.datasets)
-    print(f'Step 0..5 curriculum   datasets: {a.datasets}   WP-LDB '
+    print(f'Step 0..5 curriculum   datasets: {a.datasets}   WP-LDB' + (' + CORAL' if a.coral else '') + '  '
           f'(wavelet={a.wavelet}, level={a.level}, top_k={a.top_k})  (metrics in %)')
     ldb_kw = dict(wavelet=a.wavelet, level=a.level, measure=a.measure, top_k=a.top_k)
-    results = evaluate_steps(found, a.k, a.folds, a.subject_regex, a.seed, ldb_kw, per_fold=a.per_fold)
+    results = evaluate_steps(found, a.k, a.folds, a.subject_regex, a.seed, ldb_kw, per_fold=a.per_fold, coral=a.coral)
     if a.output:
         to_csv(results, a.output)
         print(f'\nresults written to {a.output}')
@@ -73,6 +73,7 @@ def main(argv=None):
     st.add_argument('--k', type=int, default=5, help='k for k-NN')
     st.add_argument('--folds', type=int, default=5)
     st.add_argument('--per-fold', action='store_true', help='also write one row per CV fold')
+    st.add_argument('--coral', action='store_true', help='CORAL-align synthetic features to the real-attack covariance (steps 3-5)')
     st.add_argument('--subject-regex', default=r'^(\d+)',
                     help='regex capturing the subject id in a file name')
     st.add_argument('--seed', type=int, default=0)

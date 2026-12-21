@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "wpldb"
-version = "0.3.0"
-description = "Wavelet Packet Local Discriminant Basis (WP-LDB) feature extraction + a subject-disjoint k-fold PAD evaluation toolkit"
+version = "0.4.0"
+description = "WP-LDB feature extraction + CORAL domain alignment + a subject-disjoint 5-fold PAD step-curriculum toolkit"
 readme = "README.md"
 requires-python = ">=3.8"
 license = { text = "MIT" }

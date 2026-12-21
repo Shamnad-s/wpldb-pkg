@@ -19,12 +19,19 @@ Optional scikit-learn transformer (needs scikit-learn):
 from .ldb import MEASURES, WPLDB, pairwise_discriminant
 from .transform import (WAVELETS, available_wavelets, decompose, energy_map, filters,
                         max_level_for)
+from .coral import CORAL, coral_align
 
-__version__ = '0.3.0'
+# single source of truth: the installed distribution version (never drifts from pyproject.toml)
+try:
+    from importlib.metadata import PackageNotFoundError, version
+    __version__ = version('wpldb')
+except Exception:                      # running from source, not installed
+    __version__ = '0.0.0'
 
 __all__ = [
     'WPLDB', 'WPLDBTransformer', 'pairwise_discriminant', 'MEASURES',
     'WAVELETS', 'available_wavelets', 'filters', 'decompose', 'energy_map', 'max_level_for',
+    'CORAL', 'coral_align',
     '__version__',
 ]
 
