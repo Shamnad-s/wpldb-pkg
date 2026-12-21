@@ -107,7 +107,7 @@ def run_steps(cats, k, n_folds, regex, seed, ldb_kw, cache, tag='', coral=False)
                 if syn_mask.any() and len(ra_imgs) >= 2:
                     Xt = ex.transform(ra_imgs)
                     Xtr = Xtr.copy()
-                    Xtr[syn_mask] = CORAL().fit(Xtr[syn_mask], Xt).transform(Xtr[syn_mask])
+                    Xtr[syn_mask] = CORAL(recenter=True).fit(Xtr[syn_mask], Xt).transform(Xtr[syn_mask])
             sc = StandardScaler().fit(Xtr)
             clf = _knn(min(k, len(ytr))).fit(sc.transform(Xtr), ytr)
             rows[st].append(pad_scores(np.array(yte), np.array(clf.predict(sc.transform(Xte)))))
