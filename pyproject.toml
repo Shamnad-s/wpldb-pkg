@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "wpldb"
-version = "0.4.0"
+version = "0.5.0"
 description = "WP-LDB feature extraction + CORAL domain alignment + a subject-disjoint 5-fold PAD step-curriculum toolkit"
 readme = "README.md"
 requires-python = ">=3.8"

@@ -79,7 +79,8 @@ is a second-order domain-adaptation preprocessing that aligns the covariance of 
 to real features, reducing that shift:
 
 ```
-X_aligned = X_syn · C_syn^(−1/2) · C_real^(1/2)
+X_aligned = (X_syn − μ_syn) · C_syn^(−1/2) · C_real^(1/2) + μ_real      (default)
+X_aligned =  X_syn          · C_syn^(−1/2) · C_real^(1/2)               (recenter=False)
 ```
 
 Add `--coral` to the step curriculum — in steps 3–5 it aligns the synthetic-attack WP-LDB features
