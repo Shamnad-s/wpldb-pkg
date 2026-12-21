@@ -17,11 +17,10 @@ pip install "git+https://github.com/Shamnad-s/wpldb-pkg"
 ```
 Or from a local copy of the repo:
 ```bash
-pip install /path/to/wpldb-pkg
+pip install /path/to/wpldb-pkg or pip install wpldb
 ```
-Core needs NumPy, Pillow and scikit-learn (installed automatically).
 
-> Once published to PyPI it also installs with `pip install wpldb`.
+
 
 ## 1 · As a feature extractor (library)
 ```python
