@@ -11,14 +11,10 @@ fixed-length feature vector.
 
 ## Install
 
-From GitHub (works now):
 ```bash
-pip install "git+https://github.com/Shamnad-s/wpldb-pkg"
+pip install wpldb
 ```
-Or from a local copy of the repo:
-```bash
-pip install /path/to/wpldb-pkg or pip install wpldb
-```
+Needs NumPy, Pillow and scikit-learn (installed automatically).
 
 
 

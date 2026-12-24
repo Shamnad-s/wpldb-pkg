@@ -4,12 +4,15 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "wpldb"
-version = "0.5.0"
+version = "0.7.0"
 description = "WP-LDB feature extraction + CORAL domain alignment + a subject-disjoint 5-fold PAD step-curriculum toolkit"
 readme = "README.md"
 requires-python = ">=3.8"
 license = { text = "MIT" }
-authors = [{ name = "Shamnad Shaji", email = "shamnadshaji516@gmail.com" }]
+authors = [
+    { name = "Shamnad Shaji", email = "shamnadshaji516@gmail.com" },
+    { name = "Vyshagan km", email = "vysaghankm39@gmail.com" },
+]
 keywords = ["wavelet packet", "local discriminant basis", "feature extraction",
             "presentation attack detection", "biometrics", "finger vein", "texture"]
 classifiers = [
